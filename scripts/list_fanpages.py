@@ -59,17 +59,18 @@ def main() -> int:
         try:
             import requests
             r = requests.get(
-                "https://backend.composio.dev/api/v3/tools",
+                "https://backend.composio.dev/api/v3/tools/FACEBOOK_LIST_MANAGED_PAGES",
                 headers={"x-api-key": api_key},
-                params={"toolkit_slugs": "facebook", "limit": 50},
                 timeout=30,
             )
-            if r.ok:
-                items = r.json().get("items") or []
-                slugs = [f"{t.get('slug')} (v={t.get('version')})" for t in items if "PAGE" in str(t.get("slug", "")).upper() or "LIST" in str(t.get("slug", "")).upper()]
-                print("Available Facebook page/list tools:", slugs[:20])
-            else:
-                print("Tools lookup error:", r.status_code, r.text[:200])
+            print("Tool detail lookup:", r.status_code, r.text[:400])
+            r2 = requests.get(
+                "https://backend.composio.dev/api/v3/tools",
+                headers={"x-api-key": api_key},
+                params={"search": "FACEBOOK_LIST_MANAGED_PAGES", "limit": 10},
+                timeout=30,
+            )
+            print("Tool search lookup:", r2.status_code, r2.text[:400])
         except Exception as exc:
             print("Tools lookup exception:", exc)
 
