@@ -55,25 +55,6 @@ def main() -> int:
                 }
             )
 
-    if not summary_rows and accounts:
-        try:
-            import requests
-            r = requests.get(
-                "https://backend.composio.dev/api/v3/tools/FACEBOOK_LIST_MANAGED_PAGES",
-                headers={"x-api-key": api_key},
-                timeout=30,
-            )
-            print("Tool detail lookup:", r.status_code, r.text[:400])
-            r2 = requests.get(
-                "https://backend.composio.dev/api/v3/tools",
-                headers={"x-api-key": api_key},
-                params={"search": "FACEBOOK_LIST_MANAGED_PAGES", "limit": 10},
-                timeout=30,
-            )
-            print("Tool search lookup:", r2.status_code, r2.text[:400])
-        except Exception as exc:
-            print("Tools lookup exception:", exc)
-
     out_dir = Path("tmp")
     out_dir.mkdir(parents=True, exist_ok=True)
     snapshot_path = out_dir / "fanpages_check.json"

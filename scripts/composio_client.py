@@ -137,7 +137,7 @@ def list_managed_pages(
 
         res = execute_tool(
             api_key=api_key,
-            tool_slug="FACEBOOK_LIST_MANAGED_PAGES",
+            tool_slug="FACEBOOK_GET_USER_PAGES",
             connected_account_id=connected_account_id,
             user_id=user_id,
             arguments=args,
