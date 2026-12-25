@@ -17,14 +17,10 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install requests composio-core
+          pip install -r requirements.txt
 
       - name: Run Fanpage Inspector
         env:
           COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
         run: |
-          python3 -c "
-          import os
-          print('COMPOSIO_API_KEY length:', len(os.getenv('COMPOSIO_API_KEY', '')) if os.getenv('COMPOSIO_API_KEY') else 'Missing')
-          print('Checking Facebook managed pages via Composio...')
-          "
+          python3 scripts/list_fanpages.py
