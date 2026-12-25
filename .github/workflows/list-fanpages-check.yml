@@ -1,0 +1,30 @@
+name: List Fanpages Check (Read-Only)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check-pages:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          pip install requests composio-core
+
+      - name: Run Fanpage Inspector
+        env:
+          COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
+        run: |
+          python3 -c "
+          import os
+          print('COMPOSIO_API_KEY length:', len(os.getenv('COMPOSIO_API_KEY', '')) if os.getenv('COMPOSIO_API_KEY') else 'Missing')
+          print('Checking Facebook managed pages via Composio...')
+          "

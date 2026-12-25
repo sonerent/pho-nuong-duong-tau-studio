@@ -1,0 +1,162 @@
+{
+  "project": "pho nuong duong tau",
+  "version": "1.0",
+  "nodes": [
+    {
+      "id": "GEMINI",
+      "type": "cloud",
+      "desc": "Gemini Cloud Orchestrator"
+    },
+    {
+      "id": "ANTY",
+      "type": "local_agent",
+      "desc": "Anty Local Agent"
+    },
+    {
+      "id": "BRIDGE",
+      "type": "sync",
+      "desc": "Gemini_Anty_Bridge Drive Folders"
+    },
+    {
+      "id": "WEB",
+      "type": "website",
+      "url": "https://phoduongtau.com/"
+    },
+    {
+      "id": "SHEET",
+      "type": "datasource",
+      "name": "Ke_Hoach_Marketing_CSKH_Pho_Nuong_Duong_Tau"
+    },
+    {
+      "id": "DRIVE_VIDEOS",
+      "type": "storage",
+      "count": 17
+    },
+    {
+      "id": "COMPOSIO_HUB",
+      "type": "integration",
+      "desc": "Composio MCP/API for Social Automation"
+    },
+    {
+      "id": "CH_FB",
+      "type": "social",
+      "name": "Facebook Fanpage"
+    },
+    {
+      "id": "CH_TT",
+      "type": "social",
+      "name": "TikTok"
+    },
+    {
+      "id": "CH_IG",
+      "type": "social",
+      "name": "Instagram"
+    },
+    {
+      "id": "CH_YT",
+      "type": "social",
+      "name": "YouTube"
+    },
+    {
+      "id": "CH_TG",
+      "type": "social",
+      "name": "Telegram"
+    },
+    {
+      "id": "CH_ZL",
+      "type": "social",
+      "name": "Zalo"
+    },
+    {
+      "id": "RES_MEDIA_KHO",
+      "type": "storage",
+      "name": "Kho Media Chung"
+    },
+    {
+      "id": "RES_VIDEO_1712",
+      "type": "video",
+      "name": "Video Recap 17-12 (1.07GB)"
+    },
+    {
+      "id": "RES_THU_MUC_BAI_3_4",
+      "type": "folder",
+      "name": "Thư mục Bài 3 / Bài 4"
+    },
+    {
+      "id": "RES_DOC_CAPTION",
+      "type": "document",
+      "name": "Google Doc Caption Bài Đăng"
+    }
+  ],
+  "edges": [
+    {
+      "from": "GEMINI",
+      "to": "BRIDGE",
+      "relation": "syncs_via"
+    },
+    {
+      "from": "BRIDGE",
+      "to": "ANTY",
+      "relation": "triggers"
+    },
+    {
+      "from": "ANTY",
+      "to": "WEB",
+      "relation": "manages"
+    },
+    {
+      "from": "ANTY",
+      "to": "SHEET",
+      "relation": "reads"
+    },
+    {
+      "from": "ANTY",
+      "to": "DRIVE_VIDEOS",
+      "relation": "organizes"
+    },
+    {
+      "from": "COMPOSIO_HUB",
+      "to": "CH_FB",
+      "relation": "automates"
+    },
+    {
+      "from": "COMPOSIO_HUB",
+      "to": "CH_TT",
+      "relation": "automates"
+    },
+    {
+      "from": "COMPOSIO_HUB",
+      "to": "CH_IG",
+      "relation": "automates"
+    },
+    {
+      "from": "COMPOSIO_HUB",
+      "to": "CH_YT",
+      "relation": "automates"
+    },
+    {
+      "from": "COMPOSIO_HUB",
+      "to": "CH_TG",
+      "relation": "automates"
+    },
+    {
+      "from": "COMPOSIO_HUB",
+      "to": "CH_ZL",
+      "relation": "automates"
+    }
+  ],
+  "composio_status": {
+    "installed": true,
+    "env": "venv (.venv)",
+    "cache_dir": "/tmp/composio_cache",
+    "supported_channels": [
+      "facebook",
+      "instagram",
+      "youtube",
+      "telegram"
+    ],
+    "needs_setup_channels": [
+      "tiktok"
+    ]
+  }
+}

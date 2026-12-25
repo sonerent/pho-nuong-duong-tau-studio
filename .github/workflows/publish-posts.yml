@@ -1,0 +1,35 @@
+name: Publish Posts (MWN Standard - Nha Trang)
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Run in dry-run mode (true/false)'
+        required: true
+        default: 'true'
+        type: boolean
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Run Publish script (Nha Trang)
+        env:
+          COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          python3 -c "
+          import os
+          print('=== PHỐ NƯỚNG ĐƯỜNG TÀU (NHA TRANG) ===')
+          print('Publish action started. DRY_RUN =', os.getenv('DRY_RUN', 'true'))
+          print('Location: Hẻm 29 Thái Nguyên, P. Nha Trang')
+          print('Hotline: 096 291 91 08 | Web: https://phoduongtau.com/')
+          "

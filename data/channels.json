@@ -1,0 +1,35 @@
+{
+  "project_name": "Phố Nướng Đường Tàu",
+  "location": "Hẻm 29 Thái Nguyên, P. Nha Trang, Khánh Hòa (gần Nhà Thờ Núi)",
+  "website": "https://phoduongtau.com/",
+  "hotline": "096 291 91 08",
+  "hours": "16:00 - 24:00 hằng ngày",
+  "price_range": "70.000đ - 300.000đ",
+  "target_market": "Trung tâm Nha Trang, Việt Nam",
+  "channels": {
+    "facebook_pages": [
+      {
+        "alias": "meovant_pet_care",
+        "page_id": "1103643089492223",
+        "name": "Meovant Pet Care / Phố Nướng Đường Tàu"
+      }
+    ],
+    "youtube_channels": [
+      {
+        "alias": "pastel-panful"
+      }
+    ],
+    "tiktok_accounts": [
+      {
+        "alias": "baw-spurry"
+      }
+    ]
+  },
+  "default_hashtags": [
+    "#PhoNuongDuongTau",
+    "#QuanNuongNhaTrang",
+    "#AmThucNhaTrang",
+    "#AnGiNhaTrang",
+    "#Hem29ThaiNguyen"
+  ]
+}

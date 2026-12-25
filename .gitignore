@@ -1,0 +1,41 @@
+# Secrets & Credentials (TUYỆT ĐỐI KHÔNG PUSH LÊN PUBLIC REPO)
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.crt
+*.secret*
+*credentials*
+*service_account*
+*.command
+
+# Python / Virtual Environments
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Node / JS
+node_modules/
+npm-debug.log*
+
+# Media & Large Archives (Tránh nặng Public Repo)
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.zip
+*.tar.gz
+
+# IDE / OS / Temp files
+.DS_Store
+.idea/
+.vscode/
+tmp/
+scratch/
+*.log
