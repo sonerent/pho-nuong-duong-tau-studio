@@ -4,10 +4,39 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: 'Run in dry-run mode (true/false)'
+        description: 'Chạy thử không đăng thật (true/false)'
         required: true
         default: 'true'
         type: boolean
+      platforms:
+        description: 'Nền tảng cần chạy (all, facebook, tiktok, youtube, instagram)'
+        required: false
+        default: 'all'
+        type: string
+      video_url:
+        description: 'Link video .mp4 công khai (dùng cho TikTok / YouTube / IG Reels)'
+        required: false
+        default: ''
+        type: string
+      image_url:
+        description: 'Link ảnh công khai (dùng cho Instagram nếu không có video)'
+        required: false
+        default: ''
+        type: string
+      title:
+        description: 'Tiêu đề video YouTube (tùy chọn)'
+        required: false
+        default: ''
+        type: string
+      caption:
+        description: 'Nội dung bài viết tùy chỉnh (bỏ trống sẽ dùng mẫu Nha Trang)'
+        required: false
+        default: ''
+        type: string
+
+concurrency:
+  group: pho-nuong-data-write
+  cancel-in-progress: false
 
 jobs:
   publish:
@@ -21,15 +50,25 @@ jobs:
         with:
           python-version: '3.10'
 
-      - name: Run Publish script (Nha Trang)
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Run Facebook & Multi-Platform Publish (Nha Trang)
         env:
           COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           DRY_RUN: ${{ inputs.dry_run }}
+          PLATFORMS: ${{ inputs.platforms }}
+          VIDEO_URL: ${{ inputs.video_url }}
+          IMAGE_URL: ${{ inputs.image_url }}
+          POST_TITLE: ${{ inputs.title }}
+          POST_CAPTION: ${{ inputs.caption }}
         run: |
-          python3 -c "
-          import os
-          print('=== PHỐ NƯỚNG ĐƯỜNG TÀU (NHA TRANG) ===')
-          print('Publish action started. DRY_RUN =', os.getenv('DRY_RUN', 'true'))
-          print('Location: Hẻm 29 Thái Nguyên, P. Nha Trang')
-          print('Hotline: 096 291 91 08 | Web: https://phoduongtau.com/')
-          "
+          if [ "$PLATFORMS" = "all" ] || echo "$PLATFORMS" | grep -qi "facebook"; then
+            python3 scripts/publish_posts.py
+          fi
+          if [ "$PLATFORMS" = "all" ] || echo "$PLATFORMS" | grep -qiE "tiktok|youtube|instagram"; then
+            python3 scripts/publish_social_media.py
+          fi

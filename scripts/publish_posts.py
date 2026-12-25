@@ -191,7 +191,12 @@ def publish_for_channel(
 def main() -> int:
     dry_run = is_dry_run()
     config = load_channels_config()
-    channels = config.get("channels") or []
+    raw_channels = config.get("channels") or []
+    channels = (
+        raw_channels.get("facebook_pages") or []
+        if isinstance(raw_channels, dict)
+        else raw_channels
+    )
     brand = {**DEFAULT_BRAND, **(config.get("brand") or {})}
     hashtags = config.get("local_hashtags") or DEFAULT_HASHTAGS
     schedule_slots = (config.get("schedule_recommendations") or {}).get("publish_slots_vn") or []

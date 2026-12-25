@@ -1,35 +1,113 @@
 {
   "project_name": "Phố Nướng Đường Tàu",
+  "market": "Trung tâm Nha Trang, Việt Nam",
   "location": "Hẻm 29 Thái Nguyên, P. Nha Trang, Khánh Hòa (gần Nhà Thờ Núi)",
   "website": "https://phoduongtau.com/",
   "hotline": "096 291 91 08",
   "hours": "16:00 - 24:00 hằng ngày",
   "price_range": "70.000đ - 300.000đ",
-  "target_market": "Trung tâm Nha Trang, Việt Nam",
-  "channels": {
-    "facebook_pages": [
-      {
-        "alias": "meovant_pet_care",
-        "page_id": "1103643089492223",
-        "name": "Meovant Pet Care / Phố Nướng Đường Tàu"
-      }
-    ],
-    "youtube_channels": [
-      {
-        "alias": "pastel-panful"
-      }
-    ],
-    "tiktok_accounts": [
-      {
-        "alias": "baw-spurry"
-      }
-    ]
+  "default_warmup_days": 7,
+  "brand": {
+    "name": "Phố Nướng Đường Tàu",
+    "address": "Hẻm 29 Thái Nguyên, P. Nha Trang, Khánh Hòa (gần Nhà Thờ Núi)",
+    "opening_hours": "16:00–24:00 hằng ngày",
+    "price_range": "70.000–300.000 đ",
+    "hotline_zalo": "096 291 91 08",
+    "website": "https://phoduongtau.com/"
   },
-  "default_hashtags": [
+  "utm": {
+    "utm_source": "social",
+    "utm_medium": "organic"
+  },
+  "local_hashtags": [
     "#PhoNuongDuongTau",
     "#QuanNuongNhaTrang",
     "#AmThucNhaTrang",
     "#AnGiNhaTrang",
     "#Hem29ThaiNguyen"
-  ]
+  ],
+  "schedule_recommendations": {
+    "timezone": "Asia/Ho_Chi_Minh",
+    "publish_slots_vn": [
+      { "time": "11:00", "note": "Gợi ý hẹn tối" },
+      { "time": "16:30", "note": "Mở quán / tan làm" },
+      { "time": "19:30", "note": "Cao điểm ăn tối & nhóm bạn" }
+    ]
+  },
+  "channels": {
+    "facebook_pages": [
+      {
+        "code": "pho_am_thuc_duong_tau",
+        "name": "Phố Ẩm Thực Đường Tàu",
+        "page_id": "1252041551327393",
+        "connected_account_id": "ca_EA3mgloOiHA2",
+        "user_id": "pg-test-83d8eef2-1c4a-46f9-8ee0-1c9b8f76cc02",
+        "warmup_days": 7
+      },
+      {
+        "code": "pho_duong_tau",
+        "name": "Phố đường tàu",
+        "page_id": "1407423245789721",
+        "connected_account_id": "ca_EA3mgloOiHA2",
+        "user_id": "pg-test-83d8eef2-1c4a-46f9-8ee0-1c9b8f76cc02",
+        "warmup_days": 7
+      },
+      {
+        "code": "caffe_duong_tau_nt",
+        "name": "Caffe đường tàu Nha Trang",
+        "page_id": "1491165810736207",
+        "connected_account_id": "ca_EA3mgloOiHA2",
+        "user_id": "pg-test-83d8eef2-1c4a-46f9-8ee0-1c9b8f76cc02",
+        "warmup_days": 7
+      },
+      {
+        "code": "an_dem_duong_tau",
+        "name": "Ăn đêm đường tàu",
+        "page_id": "1409921325539326",
+        "connected_account_id": "ca_EA3mgloOiHA2",
+        "user_id": "pg-test-83d8eef2-1c4a-46f9-8ee0-1c9b8f76cc02",
+        "warmup_days": 7
+      },
+      {
+        "code": "am_thuc_duong_tau",
+        "name": "Ẩm thực đường tàu",
+        "page_id": "1505364902654132",
+        "connected_account_id": "ca_EA3mgloOiHA2",
+        "user_id": "pg-test-83d8eef2-1c4a-46f9-8ee0-1c9b8f76cc02",
+        "warmup_days": 7
+      },
+      {
+        "code": "cho_dem_duong_tau",
+        "name": "Chợ đêm đường tàu",
+        "page_id": "1487579207764283",
+        "connected_account_id": "ca_EA3mgloOiHA2",
+        "user_id": "pg-test-83d8eef2-1c4a-46f9-8ee0-1c9b8f76cc02",
+        "warmup_days": 7
+      }
+    ],
+    "tiktok_accounts": [
+      {
+        "code": "tiktok_pho_nuong",
+        "name": "TikTok Phố Nướng Đường Tàu",
+        "connected_account_id": "ca_Burxy6H83TGi",
+        "user_id": "pg-test-83d8eef2-1c4a-46f9-8ee0-1c9b8f76cc02"
+      }
+    ],
+    "youtube_channels": [
+      {
+        "code": "youtube_pho_nuong",
+        "name": "YouTube Phố Nướng Đường Tàu",
+        "connected_account_id": "ca_oAN3QrxHYU4i",
+        "user_id": "pg-test-83d8eef2-1c4a-46f9-8ee0-1c9b8f76cc02"
+      }
+    ],
+    "instagram_accounts": [
+      {
+        "code": "instagram_pho_nuong",
+        "name": "Instagram Phố Nướng Đường Tàu",
+        "connected_account_id": "ca_rMf-v-b17n7-",
+        "user_id": "pg-test-83d8eef2-1c4a-46f9-8ee0-1c9b8f76cc02"
+      }
+    ]
+  }
 }
