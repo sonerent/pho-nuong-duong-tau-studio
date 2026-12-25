@@ -19,13 +19,23 @@ from composio_client import (
 def main() -> int:
     try:
         api_key = get_composio_api_key()
-        accounts = list_connected_accounts(api_key, toolkit="facebook", status="ACTIVE")
+        all_accounts = list_connected_accounts(api_key, toolkit="", status="ACTIVE")
     except Exception as exc:
         msg = f"[Pho Nuong][list-fanpages-check] Loi ket noi Composio: {exc}"
         print(msg, file=sys.stderr)
         send_telegram_alert(msg)
         return 1
 
+    print(f"Tong so ket noi ACTIVE tren Composio Project: {len(all_accounts)}")
+    for acc in all_accounts:
+        tk = ((acc.get("toolkit") or {}).get("slug") or acc.get("appName") or "unknown").lower()
+        print(f"  - [{tk}] id={acc.get('id')} user_id={acc.get('user_id') or acc.get('entityId')}")
+
+    accounts = [
+        acc
+        for acc in all_accounts
+        if ((acc.get("toolkit") or {}).get("slug") or acc.get("appName") or "").lower() == "facebook"
+    ]
     print(f"Tim thay {len(accounts)} ket noi Facebook ACTIVE tren Composio.")
 
     summary_rows: list[dict[str, str]] = []
