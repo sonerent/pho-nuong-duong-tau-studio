@@ -104,7 +104,6 @@ def execute_tool(
     body: dict[str, Any] = {
         "connected_account_id": connected_account_id,
         "arguments": arguments or {},
-        "toolkit_version": "latest",
     }
     if user_id:
         body["user_id"] = user_id
@@ -115,7 +114,8 @@ def execute_tool(
         json=body,
         timeout=60,
     )
-    resp.raise_for_status()
+    if not resp.ok:
+        raise RuntimeError(f"HTTP {resp.status_code} ({resp.url}): {resp.text[:300]}")
     return resp.json()
 
 
