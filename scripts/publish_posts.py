@@ -17,6 +17,7 @@ from composio_client import (
     list_managed_pages,
     send_telegram_alert,
 )
+from gemini_client import generate_post_caption, get_gemini_api_keys
 
 CHANNELS_PATH = Path("data/channels.json")
 
@@ -120,11 +121,21 @@ def publish_for_channel(
     age_days = days_since_created(channel.get("created_at"))
     allow_link_comment = age_days >= warmup_days
 
-    post_message = build_nha_trang_post_message(
-        brand=brand,
-        hashtags=hashtags,
-        custom_message=channel.get("custom_message"),
-    )
+    custom_message = channel.get("custom_message")
+    post_message = None
+    if not dry_run and not custom_message and get_gemini_api_keys():
+        post_message = generate_post_caption(
+            brand=brand,
+            hashtags=hashtags,
+            channel_name=str(channel.get("name") or page_id),
+            platform="Facebook Fanpage",
+        )
+    if not post_message:
+        post_message = build_nha_trang_post_message(
+            brand=brand,
+            hashtags=hashtags,
+            custom_message=custom_message,
+        )
     target_link = build_utm_url(
         channel.get("website") or website,
         {**utm, "utm_content": channel.get("code") or page_id},

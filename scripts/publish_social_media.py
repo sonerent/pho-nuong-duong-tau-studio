@@ -12,6 +12,7 @@ from composio_client import (
     get_composio_api_key,
     send_telegram_alert,
 )
+from gemini_client import generate_post_caption, get_gemini_api_keys
 from publish_posts import (
     DEFAULT_BRAND,
     DEFAULT_HASHTAGS,
@@ -224,7 +225,16 @@ def main() -> int:
     brand = {**DEFAULT_BRAND, **(config.get("brand") or {})}
     hashtags = config.get("local_hashtags") or DEFAULT_HASHTAGS
     custom_caption = os.environ.get("POST_CAPTION", "").strip()
-    caption = build_nha_trang_post_message(brand, hashtags, custom_caption or None)
+    caption = None
+    if not dry_run and not custom_caption and get_gemini_api_keys():
+        caption = generate_post_caption(
+            brand=brand,
+            hashtags=hashtags,
+            channel_name=brand.get("name", "Phố Nướng Đường Tàu"),
+            platform="TikTok / YouTube / Instagram",
+        )
+    if not caption:
+        caption = build_nha_trang_post_message(brand, hashtags, custom_caption or None)
     title = os.environ.get("POST_TITLE", "").strip() or "Phố Nướng Đường Tàu Nha Trang - Quán Nướng Ngon Hẻm 29 Thái Nguyên"
     video_url = os.environ.get("VIDEO_URL", "").strip()
     image_url = os.environ.get("IMAGE_URL", "").strip()

@@ -4,10 +4,14 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: 'Run in dry-run mode (true/false)'
+        description: 'Chạy thử không trả lời thật (true/false)'
         required: true
         default: 'true'
         type: boolean
+
+concurrency:
+  group: pho-nuong-data-write
+  cancel-in-progress: false
 
 jobs:
   cskh:
@@ -21,13 +25,16 @@ jobs:
         with:
           python-version: '3.10'
 
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+
       - name: Run CSKH Auto Reply (Nha Trang)
         env:
           COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
+          GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          python3 -c "
-          import os
-          print('=== PHỐ NƯỚNG ĐƯỜNG TÀU (NHA TRANG) - CSKH ===')
-          print('Auto-reply CSKH active (10:00 - 23:30). DRY_RUN =', os.getenv('DRY_RUN', 'true'))
-          "
+          python3 scripts/auto_reply_cskh.py

@@ -16,6 +16,7 @@ from composio_client import (
     list_managed_pages,
     send_telegram_alert,
 )
+from gemini_client import generate_cskh_reply, get_gemini_api_keys
 
 CHANNELS_PATH = Path("data/channels.json")
 
@@ -51,9 +52,15 @@ def load_channels_config() -> dict[str, Any]:
     return json.loads(CHANNELS_PATH.read_text(encoding="utf-8"))
 
 
-def build_cskh_reply(comment_text: str, brand: dict[str, str] | None = None) -> str:
+def build_cskh_reply(
+    comment_text: str, brand: dict[str, str] | None = None, use_ai: bool = False
+) -> str:
     """Soạn câu trả lời CSKH 100% tiếng Việt thân thiện cho khách địa phương Nha Trang & khách du lịch."""
     info = {**DEFAULT_BRAND, **(brand or {})}
+    if use_ai and get_gemini_api_keys():
+        ai_reply = generate_cskh_reply(comment_text, info)
+        if ai_reply:
+            return ai_reply
     name = info["name"]
     address = info["address"]
     hours = info["opening_hours"]
@@ -122,9 +129,15 @@ def build_cskh_reply(comment_text: str, brand: dict[str, str] | None = None) -> 
 
 
 def load_configured_page_ids(config: dict[str, Any]) -> set[str]:
+    raw_channels = config.get("channels") or []
+    channels = (
+        raw_channels.get("facebook_pages") or []
+        if isinstance(raw_channels, dict)
+        else raw_channels
+    )
     return {
         str(ch.get("page_id")).strip()
-        for ch in (config.get("channels") or [])
+        for ch in channels
         if ch.get("page_id")
     }
 
