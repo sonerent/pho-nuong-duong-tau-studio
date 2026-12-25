@@ -55,6 +55,24 @@ def main() -> int:
                 }
             )
 
+    if not summary_rows and accounts:
+        try:
+            import requests
+            r = requests.get(
+                "https://backend.composio.dev/api/v3/tools",
+                headers={"x-api-key": api_key},
+                params={"toolkit_slugs": "facebook", "limit": 50},
+                timeout=30,
+            )
+            if r.ok:
+                items = r.json().get("items") or []
+                slugs = [f"{t.get('slug')} (v={t.get('version')})" for t in items if "PAGE" in str(t.get("slug", "")).upper() or "LIST" in str(t.get("slug", "")).upper()]
+                print("Available Facebook page/list tools:", slugs[:20])
+            else:
+                print("Tools lookup error:", r.status_code, r.text[:200])
+        except Exception as exc:
+            print("Tools lookup exception:", exc)
+
     out_dir = Path("tmp")
     out_dir.mkdir(parents=True, exist_ok=True)
     snapshot_path = out_dir / "fanpages_check.json"
