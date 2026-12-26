@@ -128,7 +128,7 @@ def execute_proxy_get(
 ) -> dict[str, Any]:
     """Execute a GET request via Composio v3/v3.1 proxy (injects auth server-side)."""
     params_list = [
-        {"name": k, "in": "query", "value": str(v)}
+        {"name": k, "type": "query", "value": str(v)}
         for k, v in (query_params or {}).items()
     ]
     body: dict[str, Any] = {

@@ -208,9 +208,40 @@ def is_candidate_page(page: dict[str, Any]) -> bool:
 
 
 def inspect_page_posts(
-    api_key: str, connected_account_id: str, user_id: str | None, page_id: str
+    api_key: str,
+    connected_account_id: str,
+    user_id: str | None,
+    page_id: str,
+    page_access_token: str | None = None,
 ) -> dict[str, Any]:
     """Read recent posts for a candidate Page to distinguish Page mới vs Page cũ."""
+    if page_access_token:
+        for edge in ("published_posts", "posts", "feed"):
+            try:
+                resp = requests.get(
+                    f"https://graph.facebook.com/v19.0/{page_id}/{edge}",
+                    params={
+                        "access_token": page_access_token,
+                        "fields": "id,created_time",
+                        "limit": "25",
+                    },
+                    timeout=30,
+                )
+                if resp.ok:
+                    payload = resp.json()
+                    posts = payload.get("data") or []
+                    dates = [p.get("created_time") for p in posts if p.get("created_time")]
+                    if posts or edge == "feed":
+                        return {
+                            "tool": f"graph_{edge}",
+                            "post_count_sampled": len(posts),
+                            "has_more": bool((payload.get("paging") or {}).get("next")),
+                            "latest_post_time": dates[0] if dates else None,
+                            "oldest_sampled_post_time": dates[-1] if dates else None,
+                        }
+            except Exception:
+                pass
+
     last_err = "no tool attempted"
     for slug in ("FACEBOOK_GET_PAGE_POSTS", "FACEBOOK_LIST_POSTS"):
         try:
@@ -320,7 +351,11 @@ def main() -> int:
             )
             if is_candidate_page(row):
                 row["posts_info"] = inspect_page_posts(
-                    api_key, connected_account_id=conn_id, user_id=user_id, page_id=row["page_id"]
+                    api_key,
+                    connected_account_id=conn_id,
+                    user_id=user_id,
+                    page_id=row["page_id"],
+                    page_access_token=page.get("access_token"),
                 )
             summary_rows.append(row)
 
