@@ -64,7 +64,7 @@ def inspect_facebook_tools(api_key: str) -> dict[str, Any]:
     r_list = requests.get(
         f"{COMPOSIO_BASE_URL}/tools",
         headers=_headers(api_key),
-        params={"toolkit_slugs": "facebook", "limit": 100},
+        params={"toolkit_slug": "facebook", "limit": 100},
         timeout=30,
     )
     if r_list.ok:
@@ -74,6 +74,22 @@ def inspect_facebook_tools(api_key: str) -> dict[str, Any]:
             for t in items
             if any(k in str(t.get("slug", "")).upper() for k in ("PAGE", "POST", "FEED", "USER"))
         ]
+
+    r_cfg = requests.get(
+        f"{COMPOSIO_BASE_URL}/auth_configs",
+        headers=_headers(api_key),
+        params={"limit": 100},
+        timeout=30,
+    )
+    if r_cfg.ok:
+        info["auth_configs"] = {
+            c.get("id"): {
+                "name": c.get("name"),
+                "toolkit": (c.get("toolkit") or {}).get("slug") if isinstance(c.get("toolkit"), dict) else c.get("toolkit"),
+            }
+            for c in (r_cfg.json().get("items") or [])
+            if c.get("id")
+        }
     return info
 
 
@@ -146,7 +162,43 @@ def fetch_pages_with_trace(
             }
         )
 
-        if not next_url or not next_after or next_after in seen_cursors or new_count == 0:
+        if not next_url:
+            break
+        # Try cursor param first; if it yielded 0 new pages, follow paging.next in memory (never logging URL/token)
+        if not next_after or next_after in seen_cursors or new_count == 0:
+            seen_next_urls: set[str] = set()
+            while next_url and next_url not in seen_next_urls and len(trace) < 25:
+                seen_next_urls.add(next_url)
+                try:
+                    r_next = requests.get(next_url, timeout=30)
+                    if not r_next.ok:
+                        trace.append({"iteration": len(trace) + 1, "param_used": "paging.next", "http_error": r_next.status_code})
+                        break
+                    next_payload = r_next.json()
+                except Exception as exc:
+                    trace.append({"iteration": len(trace) + 1, "param_used": "paging.next", "error": type(exc).__name__})
+                    break
+                next_batch = next_payload.get("data") or []
+                next_new = 0
+                for p in next_batch:
+                    pid = str(p.get("id") or "")
+                    if pid and pid not in pages_by_id:
+                        pages_by_id[pid] = p
+                        ordered_pages.append(p)
+                        next_new += 1
+                next_paging = next_payload.get("paging") or {}
+                next_url = next_paging.get("next") if isinstance(next_paging, dict) else None
+                trace.append(
+                    {
+                        "iteration": len(trace) + 1,
+                        "param_used": "paging.next",
+                        "batch_count": len(next_batch),
+                        "new_unique_count": next_new,
+                        "has_paging_next": bool(next_url),
+                    }
+                )
+                if next_new == 0:
+                    break
             break
         seen_cursors.add(next_after)
         after_cursor = next_after
@@ -216,17 +268,21 @@ def main() -> int:
     param_mode = "after" if "after" in schema_props and "after_cursor" not in schema_props else "after_cursor"
 
     print(f"Tong so ket noi (moi trang thai) tren Composio Project: {len(all_accounts)}")
+    auth_configs_map = tool_info.get("auth_configs") or {}
     sanitized_accounts: list[dict[str, Any]] = []
     for acc in all_accounts:
         tk = ((acc.get("toolkit") or {}).get("slug") or acc.get("appName") or "unknown").lower()
         st = acc.get("status")
         uid = acc.get("user_id") or acc.get("entityId")
+        auth_cfg_id = (acc.get("auth_config") or {}).get("id") if isinstance(acc.get("auth_config"), dict) else None
         acc_summary = sanitize_record(
             {
                 "id": acc.get("id"),
                 "toolkit": tk,
                 "status": st,
                 "user_id": uid,
+                "auth_config_id": auth_cfg_id,
+                "auth_config_name": (auth_configs_map.get(auth_cfg_id) or {}).get("name"),
                 "created_at": acc.get("created_at"),
                 "updated_at": acc.get("updated_at"),
                 "state_keys": list((acc.get("state") or {}).keys()) if isinstance(acc.get("state"), dict) else [],
@@ -234,7 +290,7 @@ def main() -> int:
             }
         )
         sanitized_accounts.append(acc_summary)
-        print(f"  - [{tk}] status={st} id={acc.get('id')} user_id={uid}")
+        print(f"  - [{tk}] status={st} id={acc.get('id')} user_id={uid} auth_cfg={auth_cfg_id} ({(auth_configs_map.get(auth_cfg_id) or {}).get('name')})")
 
     fb_accounts = [
         acc
@@ -325,6 +381,7 @@ def main() -> int:
 
     report = "\n".join(lines)
     print(report)
+    print("\nPagination traces:", json.dumps(pagination_traces, ensure_ascii=False))
 
     step_summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if step_summary:
