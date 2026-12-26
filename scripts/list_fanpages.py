@@ -70,31 +70,25 @@ def proxy_facebook_get(
     query_params: dict[str, str],
 ) -> dict[str, Any]:
     """Execute a read-only GET against Facebook Graph API via Composio proxy."""
-    from urllib.parse import urlencode
-
-    params_with_type = [{"name": k, "value": str(v), "type": "query"} for k, v in query_params.items()]
-    qs = urlencode(query_params)
-    endpoint_with_qs = f"{endpoint}?{qs}" if qs else endpoint
-    rel_endpoint = endpoint.replace("https://graph.facebook.com", "")
-    rel_with_qs = f"{rel_endpoint}?{qs}" if qs else rel_endpoint
+    params_with_in = [{"name": k, "value": str(v), "in": "query"} for k, v in query_params.items()]
+    rel_endpoint = endpoint.replace("https://graph.facebook.com/v19.0", "").replace("https://graph.facebook.com", "")
 
     attempts = [
-        (COMPOSIO_BASE_URL, endpoint, params_with_type),
-        ("https://backend.composio.dev/api/v3.1", endpoint, params_with_type),
-        ("https://backend.composio.dev/api/v3.1", endpoint_with_qs, None),
-        (COMPOSIO_BASE_URL, rel_with_qs, None),
+        (COMPOSIO_BASE_URL, rel_endpoint, params_with_in, True),
+        ("https://backend.composio.dev/api/v3.1", rel_endpoint, params_with_in, True),
+        (COMPOSIO_BASE_URL, endpoint, params_with_in, False),
+        ("https://backend.composio.dev/api/v3.1", endpoint, params_with_in, False),
     ]
     errors: list[str] = []
-    for base, ep, params_payload in attempts:
+    for base, ep, params_payload, include_uid in attempts:
         body: dict[str, Any] = {
             "connected_account_id": connected_account_id,
             "method": "GET",
             "endpoint": ep,
+            "parameters": params_payload,
         }
-        if user_id:
+        if include_uid and user_id:
             body["user_id"] = user_id
-        if params_payload is not None:
-            body["parameters"] = params_payload
         resp = requests.post(
             f"{base}/tools/execute/proxy",
             headers=_headers(api_key),
@@ -103,7 +97,7 @@ def proxy_facebook_get(
         )
         if resp.ok:
             return resp.json()
-        errors.append(f"{base} ep={ep.split('?')[0]} -> {resp.status_code}: {resp.text[:160]}")
+        errors.append(f"{base} ep={ep} uid={include_uid} -> {resp.status_code}: {resp.text[:300]}")
     raise RuntimeError(" | ".join(errors))
 
 

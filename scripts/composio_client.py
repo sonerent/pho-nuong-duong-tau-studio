@@ -119,53 +119,107 @@ def execute_tool(
     return resp.json()
 
 
+def execute_proxy_get(
+    api_key: str,
+    endpoint: str,
+    connected_account_id: str,
+    user_id: str | None = None,
+    query_params: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    """Execute a GET request via Composio v3/v3.1 proxy (injects auth server-side)."""
+    params_list = [
+        {"name": k, "in": "query", "value": str(v)}
+        for k, v in (query_params or {}).items()
+    ]
+    body: dict[str, Any] = {
+        "connected_account_id": connected_account_id,
+        "method": "GET",
+        "endpoint": endpoint,
+        "parameters": params_list,
+    }
+    if user_id:
+        body["user_id"] = user_id
+
+    last_err = ""
+    for base in (COMPOSIO_BASE_URL, "https://backend.composio.dev/api/v3.1"):
+        resp = requests.post(
+            f"{base}/tools/execute/proxy",
+            headers=_headers(api_key),
+            json=body,
+            timeout=60,
+        )
+        if resp.ok:
+            return resp.json()
+        last_err = f"HTTP {resp.status_code} ({resp.url}): {resp.text[:300]}"
+    raise RuntimeError(last_err)
+
+
 def list_managed_pages(
     api_key: str, connected_account_id: str, user_id: str | None = None
 ) -> list[dict[str, Any]]:
-    """List all Facebook Pages using limit=100 and after_cursor pagination (MWN rule)."""
+    """List all Facebook Pages using limit=100 and after pagination (MWN rule)."""
     pages: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
     after_cursor: str | None = None
     seen_cursors: set[str] = set()
+    fields = "id,name,access_token,category,tasks,link"
 
-    while True:
-        args: dict[str, Any] = {
-            "limit": 100,
-            "fields": "id,name,access_token,category,tasks,link",
-        }
-        if after_cursor:
-            args["after_cursor"] = after_cursor
+    # Prefer Composio proxy /me/accounts so limit=100 & after actually paginate past 25 pages
+    try:
+        while True:
+            q: dict[str, str] = {"limit": "100", "fields": fields}
+            if after_cursor:
+                q["after"] = after_cursor
+            res = execute_proxy_get(
+                api_key=api_key,
+                endpoint="/me/accounts",
+                connected_account_id=connected_account_id,
+                user_id=user_id,
+                query_params=q,
+            )
+            data = res.get("data") if isinstance(res, dict) else {}
+            if isinstance(data, dict) and "response_data" in data:
+                data = data["response_data"]
+            batch = data.get("data") if isinstance(data, dict) else (data if isinstance(data, list) else [])
+            paging = data.get("paging") if isinstance(data, dict) else {}
 
-        res = execute_tool(
-            api_key=api_key,
-            tool_slug="FACEBOOK_GET_USER_PAGES",
-            connected_account_id=connected_account_id,
-            user_id=user_id,
-            arguments=args,
-        )
+            new_count = 0
+            for p in batch or []:
+                pid = str(p.get("id") or "")
+                if pid and pid not in seen_ids:
+                    seen_ids.add(pid)
+                    pages.append(p)
+                    new_count += 1
 
-        data = res.get("data") if isinstance(res, dict) else {}
-        if isinstance(data, dict) and "response_data" in data:
-            data = data["response_data"]
+            cursors = paging.get("cursors") if isinstance(paging, dict) else {}
+            next_after = (cursors or {}).get("after")
+            has_next = bool(paging.get("next")) if isinstance(paging, dict) else False
+            if not has_next or not next_after or next_after in seen_cursors or new_count == 0:
+                break
+            seen_cursors.add(next_after)
+            after_cursor = next_after
+        if pages:
+            return pages
+    except Exception:
+        pass
 
-        batch = []
-        paging = {}
-        if isinstance(data, dict):
-            batch = data.get("data") or data.get("pages") or []
-            paging = data.get("paging") or {}
-        elif isinstance(data, list):
-            batch = data
-
-        pages.extend(batch)
-
-        cursors = paging.get("cursors") if isinstance(paging, dict) else {}
-        next_after = (cursors or {}).get("after") or (
-            paging.get("after_cursor") if isinstance(paging, dict) else None
-        )
-        if not next_after or next_after in seen_cursors:
-            break
-        seen_cursors.add(next_after)
-        after_cursor = next_after
-
+    # Fallback to FACEBOOK_GET_USER_PAGES if proxy fails
+    res = execute_tool(
+        api_key=api_key,
+        tool_slug="FACEBOOK_GET_USER_PAGES",
+        connected_account_id=connected_account_id,
+        user_id=user_id,
+        arguments={"fields": fields},
+    )
+    data = res.get("data") if isinstance(res, dict) else {}
+    if isinstance(data, dict) and "response_data" in data:
+        data = data["response_data"]
+    batch = data.get("data") or data.get("pages") or [] if isinstance(data, dict) else (data if isinstance(data, list) else [])
+    for p in batch:
+        pid = str(p.get("id") or "")
+        if pid and pid not in seen_ids:
+            seen_ids.add(pid)
+            pages.append(p)
     return pages
 
 
