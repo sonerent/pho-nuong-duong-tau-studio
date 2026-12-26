@@ -32,7 +32,9 @@
       { "time": "11:00", "note": "Gợi ý hẹn tối" },
       { "time": "16:30", "note": "Mở quán / tan làm" },
       { "time": "19:30", "note": "Cao điểm ăn tối & nhóm bạn" }
-    ]
+    ],
+    "cskh_window_vn": "10:00–23:30 hằng ngày",
+    "cskh_note": "Bao phủ đặt bàn trước & giờ cao điểm mở cửa đến 24:00"
   },
   "channels": {
     "facebook_pages": [
