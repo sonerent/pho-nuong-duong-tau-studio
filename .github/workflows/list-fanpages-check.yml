@@ -3,6 +3,10 @@ name: List Fanpages Check (Read-Only)
 on:
   workflow_dispatch:
 
+concurrency:
+  group: pho-nuong-data-write
+  cancel-in-progress: false
+
 jobs:
   check-pages:
     runs-on: ubuntu-latest
