@@ -28,3 +28,11 @@ jobs:
           COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
         run: |
           python3 scripts/list_fanpages.py
+
+      - name: Upload Sanitized Fanpage Snapshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fanpages-check-snapshot
+          path: tmp/fanpages_check.json
+          retention-days: 7
