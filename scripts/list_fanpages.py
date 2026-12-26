@@ -65,32 +65,46 @@ def inspect_facebook_tools(api_key: str) -> dict[str, Any]:
 def proxy_facebook_get(
     api_key: str,
     connected_account_id: str,
+    user_id: str | None,
     endpoint: str,
     query_params: dict[str, str],
 ) -> dict[str, Any]:
     """Execute a read-only GET against Facebook Graph API via Composio proxy."""
-    params_with_in = [{"name": k, "value": str(v), "in": "query"} for k, v in query_params.items()]
-    params_simple = [{"name": k, "value": str(v)} for k, v in query_params.items()]
+    from urllib.parse import urlencode
 
-    last_err = ""
-    for base in (COMPOSIO_BASE_URL, "https://backend.composio.dev/api/v3.1"):
-        for params_payload in (params_with_in, params_simple):
-            body = {
-                "connected_account_id": connected_account_id,
-                "method": "GET",
-                "endpoint": endpoint,
-                "parameters": params_payload,
-            }
-            resp = requests.post(
-                f"{base}/tools/execute/proxy",
-                headers=_headers(api_key),
-                json=body,
-                timeout=60,
-            )
-            if resp.ok:
-                return resp.json()
-            last_err = f"HTTP {resp.status_code} ({base}): {resp.text[:300]}"
-    raise RuntimeError(last_err)
+    params_with_type = [{"name": k, "value": str(v), "type": "query"} for k, v in query_params.items()]
+    qs = urlencode(query_params)
+    endpoint_with_qs = f"{endpoint}?{qs}" if qs else endpoint
+    rel_endpoint = endpoint.replace("https://graph.facebook.com", "")
+    rel_with_qs = f"{rel_endpoint}?{qs}" if qs else rel_endpoint
+
+    attempts = [
+        (COMPOSIO_BASE_URL, endpoint, params_with_type),
+        ("https://backend.composio.dev/api/v3.1", endpoint, params_with_type),
+        ("https://backend.composio.dev/api/v3.1", endpoint_with_qs, None),
+        (COMPOSIO_BASE_URL, rel_with_qs, None),
+    ]
+    errors: list[str] = []
+    for base, ep, params_payload in attempts:
+        body: dict[str, Any] = {
+            "connected_account_id": connected_account_id,
+            "method": "GET",
+            "endpoint": ep,
+        }
+        if user_id:
+            body["user_id"] = user_id
+        if params_payload is not None:
+            body["parameters"] = params_payload
+        resp = requests.post(
+            f"{base}/tools/execute/proxy",
+            headers=_headers(api_key),
+            json=body,
+            timeout=60,
+        )
+        if resp.ok:
+            return resp.json()
+        errors.append(f"{base} ep={ep.split('?')[0]} -> {resp.status_code}: {resp.text[:160]}")
+    raise RuntimeError(" | ".join(errors))
 
 
 def fetch_pages_with_trace(
@@ -118,11 +132,12 @@ def fetch_pages_with_trace(
             res = proxy_facebook_get(
                 api_key=api_key,
                 connected_account_id=connected_account_id,
+                user_id=user_id,
                 endpoint="https://graph.facebook.com/v19.0/me/accounts",
                 query_params=q,
             )
         except Exception as exc:
-            trace.append({"iteration": page_num, "mode": "proxy", "error": str(exc)[:250]})
+            trace.append({"iteration": page_num, "mode": "proxy", "error": str(exc)[:600]})
             proxy_failed = page_num == 1
             break
 
